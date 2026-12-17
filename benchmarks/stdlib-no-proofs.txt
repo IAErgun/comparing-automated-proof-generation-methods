@@ -1,0 +1,770 @@
+(* Combined stdlib arithmetic benchmarks: Zorder + Zdiv + Znat *)
+(* Signatures only, proof bodies stripped                       *)
+
+Require Import BinPos BinInt BinNat ZArith Pnat Nnat.
+Require Import Decidable Arith_base.
+
+Local Open Scope Z_scope.
+
+
+# Z Order Theory (stdlib Zorder)
+
+
+## Trichotomy
+
+Theorem Ztrichotomy_inf n m : {n < m} + {n = m} + {n > m}.
+
+Theorem Ztrichotomy n m : n < m \/ n = m \/ n > m.
+
+
+## Decidability of equality and order on Z
+
+Theorem dec_Zne n m : decidable (Zne n m).
+
+Theorem dec_Zgt n m : decidable (n > m).
+
+Theorem dec_Zge n m : decidable (n >= m).
+
+Theorem not_Zeq n m : n <> m -> n < m \/ m < n.
+
+
+## Relating strict and large orders
+
+Lemma Zle_not_lt n m : n <= m -> ~ m < n.
+
+Lemma Zlt_not_le n m : n < m -> ~ m <= n.
+
+Lemma Zle_not_gt n m : n <= m -> ~ n > m.
+
+Lemma Zgt_not_le n m : n > m -> ~ n <= m.
+
+Lemma Znot_ge_lt n m : ~ n >= m -> n < m.
+
+Lemma Znot_lt_ge n m : ~ n < m -> n >= m.
+
+Lemma Znot_gt_le n m: ~ n > m -> n <= m.
+
+Lemma Znot_le_gt n m : ~ n <= m -> n > m.
+
+Lemma not_Zne n m : ~ Zne n m -> n = m.
+
+
+## Equivalence and order properties
+
+Lemma Zgt_asym n m : n > m -> ~ m > n.
+
+Lemma Zgt_irrefl n : ~ n > n.
+
+Lemma Zle_lt_or_eq n m : n <= m -> n < m \/ n = m.
+
+Lemma Zgt_trans n m p : n > m -> m > p -> n > p.
+
+Lemma Zle_gt_trans n m p : m <= n -> m > p -> n > p.
+
+Lemma Zgt_le_trans n m p : n > m -> p <= m -> n > p.
+
+Lemma Zge_trans n m p : n >= m -> m >= p -> n >= p.
+
+
+## Compatibility of order and operations on Z
+
+
+## Successor
+
+Lemma Zsucc_le_compat n m : m <= n -> Z.succ m <= Z.succ n.
+
+Lemma Zsucc_lt_compat n m : n < m -> Z.succ n < Z.succ m.
+
+Lemma Zsucc_gt_compat n m : m > n -> Z.succ m > Z.succ n.
+
+Lemma Zsucc_gt_reg n m : Z.succ m > Z.succ n -> m > n.
+
+Lemma Zsucc_le_reg n m : Z.succ m <= Z.succ n -> m <= n.
+
+Lemma Zsucc_lt_reg n m : Z.succ n < Z.succ m -> n < m.
+
+Lemma Zgt_succ n : Z.succ n > n.
+
+Lemma Znot_le_succ n : ~ Z.succ n <= n.
+
+Lemma Zgt_le_succ n m : m > n -> Z.succ n <= m.
+
+Lemma Zle_gt_succ n m : n <= m -> Z.succ m > n.
+
+Lemma Zle_lt_succ n m : n <= m -> n < Z.succ m.
+
+Lemma Zlt_le_succ n m : n < m -> Z.succ n <= m.
+
+Lemma Zgt_succ_le n m : Z.succ m > n -> n <= m.
+
+Lemma Zlt_succ_le n m : n < Z.succ m -> n <= m.
+
+Lemma Zle_succ_gt n m : Z.succ n <= m -> m > n.
+
+Lemma Zle_succ_le n m : Z.succ n <= m -> n <= m.
+
+Lemma Zgt_succ_pred n m : m > Z.succ n -> Z.pred m > n.
+
+Lemma Zlt_succ_pred n m : Z.succ n < m -> n < Z.pred m.
+
+Lemma Zlt_0_le_0_pred n : 0 < n -> 0 <= Z.pred n.
+
+Lemma Zgt_0_le_0_pred n : n > 0 -> 0 <= Z.pred n.
+
+Lemma Zle_neg_pos : forall p q:positive, Zneg p <= Zpos q.
+
+Lemma Zgt_pos_0 : forall p:positive, Zpos p > 0.
+
+Lemma Zle_0_pos : forall p:positive, 0 <= Zpos p.
+
+Lemma Zlt_neg_0 : forall p:positive, Zneg p < 0.
+
+Lemma Zle_0_nat : forall n:nat, 0 <= Z.of_nat n.
+
+Lemma Zgt_succ_gt_or_eq n m : Z.succ n > m -> n > m \/ m = n.
+
+
+## Addition
+
+Lemma Zplus_gt_compat_l n m p : n > m -> p + n > p + m.
+
+Lemma Zplus_gt_compat_r n m p : n > m -> n + p > m + p.
+
+Lemma Zplus_le_compat_l n m p : n <= m -> p + n <= p + m.
+
+Lemma Zplus_le_compat_r n m p : n <= m -> n + p <= m + p.
+
+Lemma Zplus_lt_compat_l n m p : n < m -> p + n < p + m.
+
+Lemma Zplus_lt_compat_r n m p : n < m -> n + p < m + p.
+
+Lemma Zplus_le_reg_l n m p : p + n <= p + m -> n <= m.
+
+Lemma Zplus_le_reg_r n m p : n + p <= m + p -> n <= m.
+
+Lemma Zplus_lt_reg_l n m p : p + n < p + m -> n < m.
+
+Lemma Zplus_lt_reg_r n m p : n + p < m + p -> n < m.
+
+Lemma Zplus_gt_reg_l n m p : p + n > p + m -> n > m.
+
+Lemma Zplus_gt_reg_r n m p : n + p > m + p -> n > m.
+
+
+## Multiplication
+
+Lemma Zmult_le_compat_r n m p : n <= m -> 0 <= p -> n * p <= m * p.
+
+Lemma Zmult_le_compat_l n m p : n <= m -> 0 <= p -> p * n <= p * m.
+
+Lemma Zmult_lt_compat_r n m p : 0 < p -> n < m -> n * p < m * p.
+
+Lemma Zmult_gt_compat_r n m p : p > 0 -> n > m -> n * p > m * p.
+
+Lemma Zmult_gt_0_lt_compat_r n m p : p > 0 -> n < m -> n * p < m * p.
+
+Lemma Zmult_gt_0_le_compat_r n m p : p > 0 -> n <= m -> n * p <= m * p.
+
+Lemma Zmult_lt_0_le_compat_r n m p : 0 < p -> n <= m -> n * p <= m * p.
+
+Lemma Zmult_gt_0_lt_compat_l n m p : p > 0 -> n < m -> p * n < p * m.
+
+Lemma Zmult_lt_compat_l n m p : 0 < p -> n < m -> p * n < p * m.
+
+Lemma Zmult_gt_compat_l n m p : p > 0 -> n > m -> p * n > p * m.
+
+Lemma Zmult_ge_compat_r n m p : n >= m -> p >= 0 -> n * p >= m * p.
+
+Lemma Zmult_ge_compat_l n m p : n >= m -> p >= 0 -> p * n >= p * m.
+
+Lemma Zmult_ge_compat n m p q : n >= p -> m >= q -> p >= 0 -> q >= 0 -> n * m >= p * q.
+
+Lemma Zmult_le_compat n m p q : n <= p -> m <= q -> 0 <= n -> 0 <= m -> n * m <= p * q.
+
+Lemma Zmult_gt_0_lt_reg_r n m p : p > 0 -> n * p < m * p -> n < m.
+
+Lemma Zmult_lt_reg_r n m p : 0 < p -> n * p < m * p -> n < m.
+
+Lemma Zmult_le_reg_r n m p : p > 0 -> n * p <= m * p -> n <= m.
+
+Lemma Zmult_lt_0_le_reg_r n m p : 0 < p -> n * p <= m * p -> n <= m.
+
+Lemma Zmult_ge_reg_r n m p : p > 0 -> n * p >= m * p -> n >= m.
+
+Lemma Zmult_gt_reg_r n m p : p > 0 -> n * p > m * p -> n > m.
+
+Lemma Zmult_lt_compat n m p q : 0 <= n < p -> 0 <= m < q -> n * m < p * q.
+
+Lemma Zmult_lt_compat2 n m p q : 0 < n <= p -> 0 < m < q -> n * m < p * q.
+
+Lemma Zmult_gt_0_compat n m : n > 0 -> m > 0 -> n * m > 0.
+
+Lemma Zmult_gt_0_le_0_compat n m : n > 0 -> 0 <= m -> 0 <= m * n.
+
+Lemma Zmult_le_0_reg_r n m : n > 0 -> 0 <= m * n -> 0 <= m.
+
+Lemma Zmult_lt_0_reg_r n m : 0 < n -> 0 < m * n -> 0 < m.
+
+Lemma Zmult_gt_0_lt_0_reg_r n m : n > 0 -> 0 < m * n -> 0 < m.
+
+Lemma Zmult_gt_0_reg_l n m : n > 0 -> n * m > 0 -> m > 0.
+
+
+## Square
+
+Lemma Zlt_square_simpl n m : 0 <= n -> m * m < n * n -> m < n.
+
+Lemma Zgt_square_simpl n m : n >= 0 -> n * n > m * m -> n > m.
+
+
+## Equivalence between inequalities
+
+Lemma Zeq_plus_swap n m p : n + p = m <-> n = m - p.
+
+Lemma Zlt_0_minus_lt n m : 0 < n - m -> m < n.
+
+Lemma Zle_0_minus_le n m : 0 <= n - m -> m <= n.
+
+Lemma Zle_minus_le_0 n m : m <= n -> 0 <= n - m.
+
+
+# Z Division (stdlib Zdiv)
+
+
+## Euclidean Division
+
+
+## Main division theorems
+
+Lemma Z_div_mod_POS : forall b:Z, b > 0 -> forall a:positive, let (q, r) := Z.pos_div_eucl a b in Zpos a = b * q + r /\ 0 <= r < b.
+
+Theorem Z_div_mod a b : b > 0 -> let (q, r) := Z.div_eucl a b in a = b * q + r /\ 0 <= r < b.
+
+Lemma Remainder_equiv : forall r b, Remainder r b <-> Remainder_alt r b.
+
+Theorem Z_div_mod_full a b : b <> 0 -> let (q, r) := Z.div_eucl a b in a = b * q + r /\ Remainder r b.
+
+Lemma Z_mod_remainder a b : b<>0 -> Remainder (a mod b) b.
+
+Lemma Z_mod_lt a b : b > 0 -> 0 <= a mod b < b.
+
+Lemma Z_mod_neg a b : b < 0 -> b < a mod b <= 0.
+
+Lemma Z_div_mod_eq_full a b : a = b*(a/b) + (a mod b).
+
+Lemma Zmod_eq_full a b : b<>0 -> a mod b = a - (a/b)*b.
+
+Lemma Zmod_eq a b : b>0 -> a mod b = a - (a/b)*b.
+
+Theorem Zdiv_eucl_exist : forall (b:Z)(Hb:b>0)(a:Z), {qr : Z * Z | let (q, r) := qr in a = b * q + r /\ 0 <= r < b}.
+
+Theorem Zdiv_mod_unique b q1 q2 r1 r2 : 0 <= r1 < Z.abs b -> 0 <= r2 < Z.abs b -> b*q1+r1 = b*q2+r2 -> q1=q2 /\ r1=r2.
+
+Theorem Zdiv_mod_unique_2 : forall b q1 q2 r1 r2:Z, Remainder r1 b -> Remainder r2 b -> b*q1+r1 = b*q2+r2 -> q1=q2 /\ r1=r2.
+
+Theorem Zdiv_unique_full: forall a b q r, Remainder r b -> a = b*q + r -> q = a/b.
+
+Theorem Zdiv_unique: forall a b q r, 0 <= r < b -> a = b*q + r -> q = a/b.
+
+Theorem Zmod_unique_full: forall a b q r, Remainder r b -> a = b*q + r -> r = a mod b.
+
+Theorem Zmod_unique: forall a b q r, 0 <= r < b -> a = b*q + r -> r = a mod b.
+
+
+## Basic values of divisions and modulo.
+
+Lemma Zmod_0_l: forall a, 0 mod a = 0.
+
+Lemma Zmod_0_r: forall a, a mod 0 = a.
+
+Lemma Zdiv_0_l: forall a, 0/a = 0.
+
+Lemma Zdiv_0_r: forall a, a/0 = 0.
+
+Lemma Zmod_1_r: forall a, a mod 1 = 0.
+
+Lemma Zdiv_1_r: forall a, a/1 = a.
+
+Lemma Zdiv_1_l: forall a, 1 < a -> 1/a = 0.
+
+Lemma Zmod_1_l: forall a, 1 < a -> 1 mod a = 1.
+
+Lemma Z_div_same_full : forall a:Z, a<>0 -> a/a = 1.
+
+Lemma Z_mod_same_full : forall a, a mod a = 0.
+
+Lemma Z_mod_mult : forall a b, (a*b) mod b = 0.
+
+Lemma Z_div_mult_full : forall a b:Z, b <> 0 -> (a*b)/b = a.
+
+
+## Order results about Z.modulo and Z.div
+
+Lemma Z_div_pos: forall a b, b > 0 -> 0 <= a -> 0 <= a/b.
+
+Lemma Z_div_ge0: forall a b, b > 0 -> a >= 0 -> a/b >=0.
+
+Lemma Z_div_nonneg_nonneg : forall a b, 0 <= a -> 0 <= b -> 0 <= a / b.
+
+Lemma Z_mod_nonneg_nonneg : forall a b, 0 <= a -> 0 <= b -> 0 <= a mod b.
+
+Lemma Z_div_lt : forall a b:Z, b >= 2 -> a > 0 -> a/b < a.
+
+Theorem Zdiv_small: forall a b, 0 <= a < b -> a/b = 0.
+
+Theorem Zmod_small: forall a n, 0 <= a < n -> a mod n = a.
+
+Lemma Z_div_ge : forall a b c:Z, c > 0 -> a >= b -> a/c >= b/c.
+
+Lemma Z_div_le : forall a b c:Z, c > 0 -> a <= b -> a/c <= b/c.
+
+Lemma Z_mult_div_ge : forall a b:Z, b > 0 -> b*(a/b) <= a.
+
+Lemma Z_mult_div_ge_neg : forall a b:Z, b < 0 -> b*(a/b) >= a.
+
+Lemma Z_div_exact_full_1 : forall a b:Z, a = b*(a/b) -> a mod b = 0.
+
+Lemma Z_div_exact_full_2 : forall a b:Z, b <> 0 -> a mod b = 0 -> a = b*(a/b).
+
+Theorem Zmod_le: forall a b, 0 < b -> 0 <= a -> a mod b <= a.
+
+Theorem Zdiv_lt_upper_bound: forall a b q, 0 < b -> a < q*b -> a/b < q.
+
+Theorem Zdiv_le_upper_bound: forall a b q, 0 < b -> a <= q*b -> a/b <= q.
+
+Theorem Zdiv_le_lower_bound: forall a b q, 0 < b -> q*b <= a -> q <= a/b.
+
+Lemma Zdiv_le_compat_l: forall p q r, 0 <= p -> 0 < q < r -> p / r <= p / q.
+
+Theorem Zdiv_sgn: forall a b, 0 <= Z.sgn (a/b) * Z.sgn a * Z.sgn b.
+
+
+## Relations between usual operations and Z.modulo and Z.div
+
+Lemma Z_mod_plus_full : forall a b c:Z, (a + b * c) mod c = a mod c.
+
+Lemma Z_div_plus_full : forall a b c:Z, c <> 0 -> (a + b * c) / c = a / c + b.
+
+Theorem Z_div_plus_full_l: forall a b c : Z, b <> 0 -> (a * b + c) / b = a + c / b.
+
+Lemma Zdiv_opp_opp : forall a b:Z, (-a)/(-b) = a/b.
+
+Lemma Zmod_opp_opp : forall a b:Z, (-a) mod (-b) = - (a mod b).
+
+Lemma Z_mod_zero_opp_full : forall a b:Z, a mod b = 0 -> (-a) mod b = 0.
+
+Lemma Z_mod_nz_opp_full : forall a b:Z, a mod b <> 0 -> (-a) mod b = b - (a mod b).
+
+Lemma Z_mod_zero_opp_r : forall a b:Z, a mod b = 0 -> a mod (-b) = 0.
+
+Lemma Z_mod_nz_opp_r : forall a b:Z, a mod b <> 0 -> a mod (-b) = (a mod b) - b.
+
+Lemma Z_div_zero_opp_full : forall a b:Z, a mod b = 0 -> (-a)/b = -(a/b).
+
+Lemma Z_div_nz_opp_full : forall a b:Z, b <> 0 -> a mod b <> 0 -> (-a)/b = -(a/b)-1.
+
+Lemma Z_div_zero_opp_r : forall a b:Z, a mod b = 0 -> a/(-b) = -(a/b).
+
+Lemma Z_div_nz_opp_r : forall a b:Z, b <> 0 -> a mod b <> 0 -> a/(-b) = -(a/b)-1.
+
+Lemma Zdiv_mult_cancel_r : forall a b c:Z, c <> 0 -> (a*c)/(b*c) = a/b.
+
+Lemma Zdiv_mult_cancel_l : forall a b c:Z, c<>0 -> (c*a)/(c*b) = a/b.
+
+Lemma Zmult_mod_distr_l: forall a b c, (c*a) mod (c*b) = c * (a mod b).
+
+Lemma Zmult_mod_distr_r: forall a b c, (a*c) mod (b*c) = (a mod b) * c.
+
+Theorem Zmod_mod: forall a n, (a mod n) mod n = a mod n.
+
+Theorem Zmult_mod: forall a b n, (a * b) mod n = ((a mod n) * (b mod n)) mod n.
+
+Theorem Zplus_mod: forall a b n, (a + b) mod n = (a mod n + b mod n) mod n.
+
+Theorem Zminus_mod: forall a b n, (a - b) mod n = (a mod n - b mod n) mod n.
+
+Lemma Zplus_mod_idemp_l: forall a b n, (a mod n + b) mod n = (a + b) mod n.
+
+Lemma Zplus_mod_idemp_r: forall a b n, (b + a mod n) mod n = (b + a) mod n.
+
+Lemma Zminus_mod_idemp_l: forall a b n, (a mod n - b) mod n = (a - b) mod n.
+
+Lemma Zminus_mod_idemp_r: forall a b n, (a - b mod n) mod n = (a - b) mod n.
+
+Lemma Zmult_mod_idemp_l: forall a b n, (a mod n * b) mod n = (a * b) mod n.
+
+Lemma Zmult_mod_idemp_r: forall a b n, (b * (a mod n)) mod n = (b * a) mod n.
+
+Lemma eqm_refl : forall a, a == a.
+
+Lemma eqm_sym : forall a b, a == b -> b == a.
+
+Lemma eqm_trans : forall a b c, a == b -> b == c -> a == c.
+
+Lemma Zmod_eqm : forall a, (a mod N) == a.
+
+Lemma Zdiv_Zdiv : forall a b c, 0<=b -> 0<=c -> (a/b)/c = a/(b*c).
+
+Lemma Zmod_div : forall a b, a mod b / b = 0.
+
+Theorem Zdiv_mult_le: forall a b c, 0<=a -> 0<=b -> 0<=c -> c*(a/b) <= (c*a)/b.
+
+Lemma Zmod_divides : forall a b, b<>0 -> (a mod b = 0 <-> exists c, a = b*c).
+
+Lemma Zdiv2_div : forall a, Z.div2 a = a/2.
+
+Lemma Zmod_odd : forall a, a mod 2 = if Z.odd a then 1 else 0.
+
+Lemma Zmod_even : forall a, a mod 2 = if Z.even a then 0 else 1.
+
+Lemma Zodd_mod : forall a, Z.odd a = Zeq_bool (a mod 2) 1.
+
+Lemma Zeven_mod : forall a, Z.even a = Zeq_bool (a mod 2) 0.
+
+
+## Compatibility
+
+Lemma Z_mod_same : forall a, a > 0 -> a mod a = 0.
+
+Lemma Z_div_same : forall a, a > 0 -> a/a = 1.
+
+Lemma Z_div_plus : forall a b c:Z, c > 0 -> (a + b * c) / c = a / c + b.
+
+Lemma Z_div_mult : forall a b:Z, b > 0 -> (a*b)/b = a.
+
+Lemma Z_mod_plus : forall a b c:Z, c > 0 -> (a + b * c) mod c = a mod c.
+
+Lemma Z_div_exact_1 : forall a b:Z, b > 0 -> a = b*(a/b) -> a mod b = 0.
+
+Lemma Z_div_exact_2 : forall a b:Z, b > 0 -> a mod b = 0 -> a = b*(a/b).
+
+Lemma Z_mod_zero_opp : forall a b:Z, b > 0 -> a mod b = 0 -> (-a) mod b = 0.
+
+
+## A direct way to compute Z.modulo
+
+Theorem Zmod_POS_correct a b : Zmod_POS a b = snd (Z.pos_div_eucl a b).
+
+Theorem Zmod'_correct: forall a b, Zmod' a b = a mod b.
+
+Theorem Zdiv_eucl_extended : forall b:Z, b <> 0 -> forall a:Z, {qr : Z * Z | let (q, r) := qr in a = b * q + r /\ 0 <= r < Z.abs b}.
+
+
+# Z / Nat Conversions (stdlib Znat)
+
+
+## Chains of conversions
+
+Lemma nat_N_Z n : Z.of_N (N.of_nat n) = Z.of_nat n.
+
+Lemma N_nat_Z n : Z.of_nat (N.to_nat n) = Z.of_N n.
+
+Lemma positive_nat_Z p : Z.of_nat (Pos.to_nat p) = Zpos p.
+
+Lemma positive_N_Z p : Z.of_N (Npos p) = Zpos p.
+
+Lemma positive_N_nat p : N.to_nat (Npos p) = Pos.to_nat p.
+
+Lemma positive_nat_N p : N.of_nat (Pos.to_nat p) = Npos p.
+
+Lemma Z_N_nat n : N.to_nat (Z.to_N n) = Z.to_nat n.
+
+Lemma Z_nat_N n : N.of_nat (Z.to_nat n) = Z.to_N n.
+
+Lemma Zabs_N_nat n : N.to_nat (Z.abs_N n) = Z.abs_nat n.
+
+Lemma Zabs_nat_N n : N.of_nat (Z.abs_nat n) = Z.abs_N n.
+
+
+## Conversions between [Z] and [N]
+
+Lemma id n : Z.to_N (Z.of_N n) = n.
+
+Lemma inj n m : Z.of_N n = Z.of_N m -> n = m.
+
+Lemma inj_iff n m : Z.of_N n = Z.of_N m <-> n = m.
+
+Lemma is_nonneg n : 0 <= Z.of_N n.
+
+Lemma inj_0 : Z.of_N 0 = 0.
+
+Lemma inj_pos p : Z.of_N (Npos p) = Zpos p.
+
+Lemma inj_compare n m : (Z.of_N n ?= Z.of_N m) = (n ?= m)%N.
+
+Lemma inj_le n m : (n<=m)%N <-> Z.of_N n <= Z.of_N m.
+
+Lemma inj_lt n m : (n<m)%N <-> Z.of_N n < Z.of_N m.
+
+Lemma inj_ge n m : (n>=m)%N <-> Z.of_N n >= Z.of_N m.
+
+Lemma inj_gt n m : (n>m)%N <-> Z.of_N n > Z.of_N m.
+
+Lemma inj_abs_N z : Z.of_N (Z.abs_N z) = Z.abs z.
+
+Lemma inj_add n m : Z.of_N (n+m) = Z.of_N n + Z.of_N m.
+
+Lemma inj_mul n m : Z.of_N (n*m) = Z.of_N n * Z.of_N m.
+
+Lemma inj_sub_max n m : Z.of_N (n-m) = Z.max 0 (Z.of_N n - Z.of_N m).
+
+Lemma inj_sub n m : (m<=n)%N -> Z.of_N (n-m) = Z.of_N n - Z.of_N m.
+
+Lemma inj_succ n : Z.of_N (N.succ n) = Z.succ (Z.of_N n).
+
+Lemma inj_pred_max n : Z.of_N (N.pred n) = Z.max 0 (Z.pred (Z.of_N n)).
+
+Lemma inj_pred n : (0<n)%N -> Z.of_N (N.pred n) = Z.pred (Z.of_N n).
+
+Lemma inj_min n m : Z.of_N (N.min n m) = Z.min (Z.of_N n) (Z.of_N m).
+
+Lemma inj_max n m : Z.of_N (N.max n m) = Z.max (Z.of_N n) (Z.of_N m).
+
+Lemma inj_div n m : Z.of_N (n/m) = Z.of_N n / Z.of_N m.
+
+Lemma inj_mod n m : Z.of_N (n mod m) = (Z.of_N n) mod (Z.of_N m).
+
+Lemma inj_quot n m : Z.of_N (n/m) = Z.of_N n ÷ Z.of_N m.
+
+Lemma inj_rem n m : Z.of_N (n mod m) = Z.rem (Z.of_N n) (Z.of_N m).
+
+Lemma inj_div2 n : Z.of_N (N.div2 n) = Z.div2 (Z.of_N n).
+
+Lemma inj_quot2 n : Z.of_N (N.div2 n) = Z.quot2 (Z.of_N n).
+
+Lemma inj_pow n m : Z.of_N (n^m) = (Z.of_N n)^(Z.of_N m).
+
+Lemma inj_testbit a n : Z.testbit (Z.of_N a) (Z.of_N n) = N.testbit a n.
+
+Lemma id n : 0<=n -> Z.of_N (Z.to_N n) = n.
+
+Lemma inj n m : 0<=n -> 0<=m -> Z.to_N n = Z.to_N m -> n = m.
+
+Lemma inj_iff n m : 0<=n -> 0<=m -> (Z.to_N n = Z.to_N m <-> n = m).
+
+Lemma inj_0 : Z.to_N 0 = 0%N.
+
+Lemma inj_pos n : Z.to_N (Zpos n) = Npos n.
+
+Lemma inj_neg n : Z.to_N (Zneg n) = 0%N.
+
+Lemma inj_add n m : 0<=n -> 0<=m -> Z.to_N (n+m) = (Z.to_N n + Z.to_N m)%N.
+
+Lemma inj_mul n m : 0<=n -> 0<=m -> Z.to_N (n*m) = (Z.to_N n * Z.to_N m)%N.
+
+Lemma inj_succ n : 0<=n -> Z.to_N (Z.succ n) = N.succ (Z.to_N n).
+
+Lemma inj_sub n m : 0<=m -> Z.to_N (n - m) = (Z.to_N n - Z.to_N m)%N.
+
+Lemma inj_pred n : Z.to_N (Z.pred n) = N.pred (Z.to_N n).
+
+Lemma inj_compare n m : 0<=n -> 0<=m -> (Z.to_N n ?= Z.to_N m)%N = (n ?= m).
+
+Lemma inj_le n m : 0<=n -> 0<=m -> (n<=m <-> (Z.to_N n <= Z.to_N m)%N).
+
+Lemma inj_lt n m : 0<=n -> 0<=m -> (n<m <-> (Z.to_N n < Z.to_N m)%N).
+
+Lemma inj_min n m : Z.to_N (Z.min n m) = N.min (Z.to_N n) (Z.to_N m).
+
+Lemma inj_max n m : Z.to_N (Z.max n m) = N.max (Z.to_N n) (Z.to_N m).
+
+Lemma inj_div n m : 0<=n -> 0<=m -> Z.to_N (n/m) = (Z.to_N n / Z.to_N m)%N.
+
+Lemma inj_mod n m : 0<=n -> 0<=m -> Z.to_N (n mod m) = ((Z.to_N n) mod (Z.to_N m))%N.
+
+Lemma inj_quot n m : 0<=n -> 0<=m -> Z.to_N (n÷m) = (Z.to_N n / Z.to_N m)%N.
+
+Lemma inj_rem n m :0<=n -> 0<=m -> Z.to_N (Z.rem n m) = ((Z.to_N n) mod (Z.to_N m))%N.
+
+Lemma inj_div2 n : Z.to_N (Z.div2 n) = N.div2 (Z.to_N n).
+
+Lemma inj_quot2 n : Z.to_N (Z.quot2 n) = N.div2 (Z.to_N n).
+
+Lemma inj_pow n m : 0<=n -> 0<=m -> Z.to_N (n^m) = ((Z.to_N n)^(Z.to_N m))%N.
+
+Lemma inj_testbit a n : 0<=n -> Z.testbit (Z.of_N a) n = N.testbit a (Z.to_N n).
+
+Lemma abs_N_spec n : Z.abs_N n = Z.to_N (Z.abs n).
+
+Lemma abs_N_nonneg n : 0<=n -> Z.abs_N n = Z.to_N n.
+
+Lemma id_abs n : Z.of_N (Z.abs_N n) = Z.abs n.
+
+Lemma id n : Z.abs_N (Z.of_N n) = n.
+
+Lemma inj_0 : Z.abs_N 0 = 0%N.
+
+Lemma inj_pos p : Z.abs_N (Zpos p) = Npos p.
+
+Lemma inj_neg p : Z.abs_N (Zneg p) = Npos p.
+
+Lemma inj_opp n : Z.abs_N (-n) = Z.abs_N n.
+
+Lemma inj_succ n : 0<=n -> Z.abs_N (Z.succ n) = N.succ (Z.abs_N n).
+
+Lemma inj_add n m : 0<=n -> 0<=m -> Z.abs_N (n+m) = (Z.abs_N n + Z.abs_N m)%N.
+
+Lemma inj_mul n m : Z.abs_N (n*m) = (Z.abs_N n * Z.abs_N m)%N.
+
+Lemma inj_sub n m : 0<=m<=n -> Z.abs_N (n-m) = (Z.abs_N n - Z.abs_N m)%N.
+
+Lemma inj_pred n : 0<n -> Z.abs_N (Z.pred n) = N.pred (Z.abs_N n).
+
+Lemma inj_compare n m : 0<=n -> 0<=m -> (Z.abs_N n ?= Z.abs_N m)%N = (n ?= m).
+
+Lemma inj_le n m : 0<=n -> 0<=m -> (n<=m <-> (Z.abs_N n <= Z.abs_N m)%N).
+
+Lemma inj_lt n m : 0<=n -> 0<=m -> (n<m <-> (Z.abs_N n < Z.abs_N m)%N).
+
+Lemma inj_min n m : 0<=n -> 0<=m -> Z.abs_N (Z.min n m) = N.min (Z.abs_N n) (Z.abs_N m).
+
+Lemma inj_max n m : 0<=n -> 0<=m -> Z.abs_N (Z.max n m) = N.max (Z.abs_N n) (Z.abs_N m).
+
+Lemma inj_quot n m : Z.abs_N (n÷m) = ((Z.abs_N n) / (Z.abs_N m))%N.
+
+Lemma inj_rem n m : Z.abs_N (Z.rem n m) = ((Z.abs_N n) mod (Z.abs_N m))%N.
+
+Lemma inj_pow n m : 0<=m -> Z.abs_N (n^m) = ((Z.abs_N n)^(Z.abs_N m))%N.
+
+Lemma inj_succ_abs n : Z.abs_N (Z.succ (Z.abs n)) = N.succ (Z.abs_N n).
+
+Lemma inj_add_abs n m : Z.abs_N (Z.abs n + Z.abs m) = (Z.abs_N n + Z.abs_N m)%N.
+
+Lemma inj_mul_abs n m : Z.abs_N (Z.abs n * Z.abs m) = (Z.abs_N n * Z.abs_N m)%N.
+
+
+## Conversions between [Z] and [nat]
+
+Lemma inj_0 : Z.of_nat 0 = 0.
+
+Lemma inj_succ n : Z.of_nat (S n) = Z.succ (Z.of_nat n).
+
+Lemma is_nonneg n : 0 <= Z.of_nat n.
+
+Lemma id n : Z.to_nat (Z.of_nat n) = n.
+
+Lemma inj n m : Z.of_nat n = Z.of_nat m -> n = m.
+
+Lemma inj_iff n m : Z.of_nat n = Z.of_nat m <-> n = m.
+
+Lemma inj_compare n m : (Z.of_nat n ?= Z.of_nat m) = (n ?= m)%nat.
+
+Lemma inj_le n m : (n<=m)%nat <-> Z.of_nat n <= Z.of_nat m.
+
+Lemma inj_lt n m : (n<m)%nat <-> Z.of_nat n < Z.of_nat m.
+
+Lemma inj_ge n m : (n>=m)%nat <-> Z.of_nat n >= Z.of_nat m.
+
+Lemma inj_gt n m : (n>m)%nat <-> Z.of_nat n > Z.of_nat m.
+
+Lemma inj_abs_nat z : Z.of_nat (Z.abs_nat z) = Z.abs z.
+
+Lemma inj_add n m : Z.of_nat (n+m) = Z.of_nat n + Z.of_nat m.
+
+Lemma inj_mul n m : Z.of_nat (n*m) = Z.of_nat n * Z.of_nat m.
+
+Lemma inj_sub_max n m : Z.of_nat (n-m) = Z.max 0 (Z.of_nat n - Z.of_nat m).
+
+Lemma inj_sub n m : (m<=n)%nat -> Z.of_nat (n-m) = Z.of_nat n - Z.of_nat m.
+
+Lemma inj_pred_max n : Z.of_nat (Nat.pred n) = Z.max 0 (Z.pred (Z.of_nat n)).
+
+Lemma inj_pred n : (0<n)%nat -> Z.of_nat (Nat.pred n) = Z.pred (Z.of_nat n).
+
+Lemma inj_min n m : Z.of_nat (Nat.min n m) = Z.min (Z.of_nat n) (Z.of_nat m).
+
+Lemma inj_max n m : Z.of_nat (Nat.max n m) = Z.max (Z.of_nat n) (Z.of_nat m).
+
+Lemma inj_div n m : Z.of_nat (n / m) = Z.of_nat n / Z.of_nat m.
+
+Lemma inj_mod n m : Z.of_nat (n mod m) = (Z.of_nat n mod Z.of_nat m)%Z.
+
+Lemma inj_pow n m : Z.of_nat (n^m) = (Z.of_nat n)^(Z.of_nat m).
+
+Lemma inj_div2 n : Z.of_nat (Nat.div2 n) = Z.div2 (Z.of_nat n).
+
+Lemma inj_double n : Z.of_nat (Nat.double n) = Z.double (Z.of_nat n).
+
+Lemma id n : 0<=n -> Z.of_nat (Z.to_nat n) = n.
+
+Lemma inj n m : 0<=n -> 0<=m -> Z.to_nat n = Z.to_nat m -> n = m.
+
+Lemma inj_iff n m : 0<=n -> 0<=m -> (Z.to_nat n = Z.to_nat m <-> n = m).
+
+Lemma inj_0 : Z.to_nat 0 = O.
+
+Lemma inj_pos n : Z.to_nat (Zpos n) = Pos.to_nat n.
+
+Lemma inj_neg n : Z.to_nat (Zneg n) = O.
+
+Lemma inj_add n m : 0<=n -> 0<=m -> Z.to_nat (n+m) = (Z.to_nat n + Z.to_nat m)%nat.
+
+Lemma inj_mul n m : 0<=n -> 0<=m -> Z.to_nat (n*m) = (Z.to_nat n * Z.to_nat m)%nat.
+
+Lemma inj_succ n : 0<=n -> Z.to_nat (Z.succ n) = S (Z.to_nat n).
+
+Lemma inj_sub n m : 0<=m -> Z.to_nat (n - m) = (Z.to_nat n - Z.to_nat m)%nat.
+
+Lemma inj_pred n : Z.to_nat (Z.pred n) = Nat.pred (Z.to_nat n).
+
+Lemma inj_compare n m : 0<=n -> 0<=m -> (Z.to_nat n ?= Z.to_nat m)%nat = (n ?= m).
+
+Lemma inj_le n m : 0<=n -> 0<=m -> (n<=m <-> (Z.to_nat n <= Z.to_nat m)%nat).
+
+Lemma inj_lt n m : 0<=n -> 0<=m -> (n<m <-> (Z.to_nat n < Z.to_nat m)%nat).
+
+Lemma inj_min n m : Z.to_nat (Z.min n m) = Nat.min (Z.to_nat n) (Z.to_nat m).
+
+Lemma inj_max n m : Z.to_nat (Z.max n m) = Nat.max (Z.to_nat n) (Z.to_nat m).
+
+Lemma inj_div n m : 0<=n -> 0<=m -> Z.to_nat (n / m) = (Z.to_nat n / Z.to_nat m)%nat.
+
+Lemma inj_mod n m : 0<=n -> 0<=m -> Z.to_nat (n mod m) = (Z.to_nat n mod Z.to_nat m)%nat.
+
+Lemma inj_pow n m : 0 <= n -> 0 <= m -> Z.to_nat (n ^ m) = (Z.to_nat n ^ Z.to_nat m)%nat.
+
+Lemma abs_nat_spec n : Z.abs_nat n = Z.to_nat (Z.abs n).
+
+Lemma abs_nat_nonneg n : 0<=n -> Z.abs_nat n = Z.to_nat n.
+
+Lemma id_abs n : Z.of_nat (Z.abs_nat n) = Z.abs n.
+
+Lemma id n : Z.abs_nat (Z.of_nat n) = n.
+
+Lemma inj_0 : Z.abs_nat 0 = 0%nat.
+
+Lemma inj_pos p : Z.abs_nat (Zpos p) = Pos.to_nat p.
+
+Lemma inj_neg p : Z.abs_nat (Zneg p) = Pos.to_nat p.
+
+Lemma inj_succ n : 0<=n -> Z.abs_nat (Z.succ n) = S (Z.abs_nat n).
+
+Lemma inj_add n m : 0<=n -> 0<=m -> Z.abs_nat (n+m) = (Z.abs_nat n + Z.abs_nat m)%nat.
+
+Lemma inj_mul n m : Z.abs_nat (n*m) = (Z.abs_nat n * Z.abs_nat m)%nat.
+
+Lemma inj_sub n m : 0<=m<=n -> Z.abs_nat (n-m) = (Z.abs_nat n - Z.abs_nat m)%nat.
+
+Lemma inj_pred n : 0<n -> Z.abs_nat (Z.pred n) = Nat.pred (Z.abs_nat n).
+
+Lemma inj_compare n m : 0<=n -> 0<=m -> (Z.abs_nat n ?= Z.abs_nat m)%nat = (n ?= m).
+
+Lemma inj_le n m : 0<=n -> 0<=m -> (n<=m <-> (Z.abs_nat n <= Z.abs_nat m)%nat).
+
+Lemma inj_lt n m : 0<=n -> 0<=m -> (n<m <-> (Z.abs_nat n < Z.abs_nat m)%nat).
+
+Lemma inj_min n m : 0<=n -> 0<=m -> Z.abs_nat (Z.min n m) = Nat.min (Z.abs_nat n) (Z.abs_nat m).
+
+Lemma inj_max n m : 0<=n -> 0<=m -> Z.abs_nat (Z.max n m) = Nat.max (Z.abs_nat n) (Z.abs_nat m).
+
+Lemma inj_succ_abs n : Z.abs_nat (Z.succ (Z.abs n)) = S (Z.abs_nat n).
+
+Lemma inj_add_abs n m : Z.abs_nat (Z.abs n + Z.abs m) = (Z.abs_nat n + Z.abs_nat m)%nat.
+
+Lemma inj_mul_abs n m : Z.abs_nat (Z.abs n * Z.abs m) = (Z.abs_nat n * Z.abs_nat m)%nat.
+
+Lemma inj_neq n m : neq n m -> Zne (Z.of_nat n) (Z.of_nat m).
+
+Lemma Zpos_P_of_succ_nat n : Zpos (Pos.of_succ_nat n) = Z.succ (Z.of_nat n).
+
+Theorem inj_minus2 : forall n m:nat, (m > n)%nat -> Z.of_nat (n - m) = 0.

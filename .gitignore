@@ -1,0 +1,17 @@
+# Pipeline output
+results/
+*.csv
+*.json
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Coq build artefacts and tactic caches
+*.vo
+*.vok
+*.vos
+*.glob
+*.aux
+*.cache
